@@ -1,0 +1,11 @@
+{
+  "app.name": "বাড়াকই",
+  "nav.dashboard": "ড্যাশবোর্ড",
+  "nav.browse": "খুঁজুন",
+  "common.loading": "লোড হচ্ছে…",
+  "common.retry": "আবার চেষ্টা",
+  "common.empty": "এখনো কিছু নেই",
+  "landing.headline": "ঢাকায় আপনার পরবর্তী বাড়ি খুঁজুন",
+  "landing.cta": "শুরু করুন",
+  "health.title": "API স্বাস্থ্য"
+}

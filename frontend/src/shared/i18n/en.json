@@ -1,0 +1,11 @@
+{
+  "app.name": "BashaKoi",
+  "nav.dashboard": "Dashboard",
+  "nav.browse": "Browse",
+  "common.loading": "Loading…",
+  "common.retry": "Retry",
+  "common.empty": "Nothing here yet",
+  "landing.headline": "Find your next home in Dhaka",
+  "landing.cta": "Get started",
+  "health.title": "API health"
+}

@@ -1,0 +1,19 @@
+:root {
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-primary: #0f766e;
+  --color-primary-fg: #f8fafc;
+  --color-danger: #b91c1c;
+}
+
+[data-theme="dark"] {
+  --color-background: #0f172a;
+  --color-foreground: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-border: #1e293b;
+  --color-primary: #2dd4bf;
+  --color-primary-fg: #042f2e;
+  --color-danger: #f87171;
+}

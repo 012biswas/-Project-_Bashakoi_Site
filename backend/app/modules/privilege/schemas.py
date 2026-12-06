@@ -1,8 +1,6 @@
-"""Capability and tier constants. Full ROLE_CAPS land in I1."""
+"""Capability and tier constants."""
 
 from enum import StrEnum
-
-from pydantic import BaseModel
 
 
 class Cap(StrEnum):
@@ -22,13 +20,8 @@ class Tier(StrEnum):
     ADMIN = "admin"
 
 
-# Filled in I1
 ROLE_CAPS: dict[str, set[Cap]] = {
-    "tenant": set(),
-    "host": set(),
-    "admin": set(),
+    "tenant": {Cap.LISTING_BROWSE},
+    "host": {Cap.LISTING_BROWSE, Cap.LISTING_CREATE},
+    "admin": {Cap.ADMIN, Cap.LISTING_BROWSE, Cap.LISTING_CREATE},
 }
-
-
-class Placeholder(BaseModel):
-    pass

@@ -1,1 +1,0 @@
-"""BashaKoi backend application package."""

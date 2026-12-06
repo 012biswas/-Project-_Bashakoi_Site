@@ -9,9 +9,7 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     supabase_url: str = ""
-    supabase_anon_key: str = ""
-    supabase_service_key: str = ""
-    supabase_jwt_secret: str = ""
+    supabase_secret_key: str = ""
 
     chat_keys: str = Field(default='{"1":""}')
     chat_active_key_version: int = 1

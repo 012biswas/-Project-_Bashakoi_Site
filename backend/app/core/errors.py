@@ -21,6 +21,11 @@ class AppError(Exception):
         super().__init__(message)
 
 
+class Unauthorized(AppError):
+    def __init__(self, code: str, message: str, fields: dict[str, str] | None = None) -> None:
+        super().__init__(401, code, message, fields)
+
+
 class NotFound(AppError):
     def __init__(self, code: str, message: str, fields: dict[str, str] | None = None) -> None:
         super().__init__(404, code, message, fields)

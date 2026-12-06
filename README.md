@@ -18,7 +18,9 @@ uv run uvicorn app.main:app --reload --port 8000
 
 - OpenAPI: http://localhost:8000/docs
 - Health: http://localhost:8000/health
-- Copy `.env.example` → `.env` and fill Supabase / DB values when wiring I0+
+- Copy `.env.example` → `.env`
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (secret key stays on the backend)
+- `DATABASE_URL` must point at a Postgres database that already has `db/000_schema.sql` applied
 
 ## Frontend
 
@@ -30,9 +32,15 @@ pnpm dev
 
 - App: http://localhost:5173
 - API calls go to `/api/v1` and are proxied to `http://localhost:8000` in dev
+- Copy `.env.example` → `.env` if you want `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` on hand. The UI does not call Supabase; signup and login go through the backend.
+
+## Auth
+
+`POST /api/v1/auth/signup` creates a Supabase Auth user (`tenant` or `host`) and returns an access token. The database trigger inserts `users`, the role row, and `user_settings`. Login is `POST /api/v1/auth/login`. Later calls send `Authorization: Bearer <access_token>`. `GET /api/v1/me` is the permission source (`capabilities[]`). Browse is `GET /api/v1/browse/listings` and requires `listing.browse`.
 
 ## Docs
 
-- Increment template / I0: [`docs/increments/I0-foundation.md`](docs/increments/I0-foundation.md)
+- I0: [`docs/increments/I0-foundation.md`](docs/increments/I0-foundation.md)
+- I1: [`docs/increments/I1-auth-privilege.md`](docs/increments/I1-auth-privilege.md)
 - DB notes: [`docs/db.md`](docs/db.md)
 - API conventions: [`docs/api-contract.md`](docs/api-contract.md)

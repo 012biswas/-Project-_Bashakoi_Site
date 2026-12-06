@@ -26,4 +26,11 @@ OpenAPI at `/openapi.json` is the source of truth. This file only records conven
 
 ## Auth
 
-Bearer access token. Refresh token as httpOnly cookie (wired in I1).
+Bearer access token on protected routes. Refresh-cookie rotation is not implemented yet; the frontend keeps the access token and re-checks it with `GET /me`.
+
+## Implemented (I1)
+
+- `POST /auth/signup`
+- `POST /auth/login`
+- `GET /me`
+- `GET /browse/listings`

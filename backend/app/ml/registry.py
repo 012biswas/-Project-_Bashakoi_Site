@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from app.ml.base import MLModel
 from app.ml.models import AreaClusterer, AssessmentSVM, AssessmentTree, RentRegressor
 

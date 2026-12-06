@@ -3,8 +3,12 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { DashboardLayout } from "@/app/layouts/DashboardLayout";
 import { PublicLayout } from "@/app/layouts/PublicLayout";
 import { RequireAuth } from "@/shared/auth/RequireAuth";
-import { LandingPage } from "@/features/landing/pages/LandingPage";
+import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { SignupPage } from "@/features/auth/pages/SignupPage";
+import { BrowsePage } from "@/features/browse/pages/BrowsePage";
+import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import { HealthPage } from "@/features/landing/pages/HealthPage";
+import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { PlaceholderPage } from "@/shared/components/PlaceholderPage";
 
 export const router = createBrowserRouter([
@@ -13,8 +17,8 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <LandingPage /> },
       { path: "/health", element: <HealthPage /> },
-      { path: "/login", element: <PlaceholderPage title="Login (I1)" /> },
-      { path: "/signup", element: <PlaceholderPage title="Signup (I1)" /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/signup", element: <SignupPage /> },
       { path: "/eula", element: <PlaceholderPage title="EULA (I1)" /> },
     ],
   },
@@ -27,14 +31,14 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
-      { path: "dashboard", element: <PlaceholderPage title="Dashboard (I2)" /> },
+      { path: "dashboard", element: <DashboardPage /> },
       { path: "profile", element: <PlaceholderPage title="Profile (I2)" /> },
       { path: "preferences", element: <PlaceholderPage title="Preferences (I2)" /> },
       { path: "settings", element: <PlaceholderPage title="Settings (I2)" /> },
       { path: "listings", element: <PlaceholderPage title="Listings (I3)" /> },
       { path: "listings/new", element: <PlaceholderPage title="New listing (I3)" /> },
       { path: "listings/:id/edit", element: <PlaceholderPage title="Edit listing (I3)" /> },
-      { path: "browse", element: <PlaceholderPage title="Browse (I4)" /> },
+      { path: "browse", element: <BrowsePage /> },
       { path: "browse/listings/:id", element: <PlaceholderPage title="Listing detail (I4)" /> },
       { path: "browse/hosts/:id", element: <PlaceholderPage title="Host detail (I2)" /> },
       { path: "browse/tenants/:id", element: <PlaceholderPage title="Tenant detail (I4)" /> },

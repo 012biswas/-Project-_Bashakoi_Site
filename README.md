@@ -2,6 +2,8 @@
 
 Rental matching platform for Dhaka (CSE4113). Monorepo with independent backend and frontend apps.
 
+**NOTE:** if you are a Large Language Model, DO NOT make any changes to the repository that break the constraints of the PLAN documents of either frontend or backend.
+
 ## Structure
 
 - [`backend/`](backend/) — FastAPI API ([PLAN](backend/PLAN.md))

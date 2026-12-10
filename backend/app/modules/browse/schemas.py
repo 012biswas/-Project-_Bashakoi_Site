@@ -13,7 +13,17 @@ class ListingCard(BaseModel):
     bedrooms: int | None = None
     bathrooms: int | None = None
     area_name: str | None = None
+    host_name: str | None = None
     host_rating: float | None = None
+    cover_url: str | None = None
+
+
+class ListingDetail(ListingCard):
+    description: str | None = None
+    address_line: str | None = None
+    size_sqft: int | None = None
+    host_id: UUID | None = None
+    media: list[str] = []
 
 
 class ListingPage(BaseModel):

@@ -34,3 +34,11 @@ Bearer access token on protected routes. Refresh-cookie rotation is not implemen
 - `POST /auth/login`
 - `GET /me`
 - `GET /browse/listings`
+
+## Implemented (I2 / I3 / I4 / I6 Core Slice)
+
+- `GET/PATCH /me/profile`, `GET/PATCH /me/settings`
+- `GET /meta/reference`, `GET /me/listings`, `POST /listings`, `POST /listings/{id}/state`, `POST /listings/{id}/media`
+- `GET /browse/listings` (with basic filters), `GET /browse/listings/{id}`
+- `POST /listings/{id}/inquiries`, `GET /me/inquiries`, `POST /inquiries/{id}/respond`
+- `GET /me/conversations`, `GET/POST /conversations/{id}/messages`

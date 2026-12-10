@@ -8,10 +8,8 @@ export const navByRole: Record<"tenant" | "host" | "admin", NavItem[]> = {
   tenant: [
     { to: "/app/dashboard", label: "Dashboard" },
     { to: "/app/browse", label: "Browse", cap: "listing.browse" },
-    { to: "/app/favorites", label: "Favorites" },
     { to: "/app/inbox", label: "Inbox" },
-    { to: "/app/bookings", label: "Bookings" },
-    { to: "/app/analytics", label: "Analytics" },
+    { to: "/app/profile", label: "Profile" },
     { to: "/app/settings", label: "Settings" },
   ],
   host: [
@@ -19,7 +17,7 @@ export const navByRole: Record<"tenant" | "host" | "admin", NavItem[]> = {
     { to: "/app/listings", label: "Listings", cap: "listing.create" },
     { to: "/app/browse", label: "Browse", cap: "listing.browse" },
     { to: "/app/inbox", label: "Inbox" },
-    { to: "/app/bookings", label: "Bookings" },
+    { to: "/app/profile", label: "Profile" },
     { to: "/app/settings", label: "Settings" },
   ],
   admin: [

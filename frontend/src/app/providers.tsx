@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
+import { client } from "@/api/client";
 import { AuthProvider } from "@/shared/auth/AuthProvider";
+import { useTheme } from "@/shared/hooks/useTheme";
+import { useAuthStore } from "@/shared/stores/authStore";
 import { Toast } from "@/shared/ui/Toast";
 import "@/shared/i18n";
 
@@ -12,7 +15,22 @@ const queryClient = new QueryClient({
 });
 
 function ThemeProvider({ children }: { children: ReactNode }) {
-  // useTheme / me.settings.theme wired in I2
+  const { setTheme } = useTheme();
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void client.GET("/me/settings").then(({ data }) => {
+      if (!cancelled && data?.theme) {
+        setTheme(data.theme);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, setTheme]);
+
   return children;
 }
 

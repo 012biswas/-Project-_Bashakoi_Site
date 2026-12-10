@@ -2,24 +2,31 @@ import { useCallback, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "device";
 
-export function useTheme() {
-  const [theme, setThemeState] = useState<ThemeMode>("device");
+const STORAGE_KEY = "bashakoi-theme";
 
-  const apply = useCallback((mode: ThemeMode) => {
-    const dark =
-      mode === "dark" ||
-      (mode === "device" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, []);
+function applyTheme(mode: ThemeMode) {
+  const dark =
+    mode === "dark" ||
+    (mode === "device" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+
+export function useTheme() {
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark" || saved === "device") return saved;
+    return "light";
+  });
 
   useEffect(() => {
-    apply(theme);
-  }, [theme, apply]);
+    applyTheme(theme);
+  }, [theme]);
 
-  const setTheme = (mode: ThemeMode) => {
+  const setTheme = useCallback((mode: ThemeMode) => {
+    localStorage.setItem(STORAGE_KEY, mode);
     setThemeState(mode);
-    // I2: PATCH /me/settings
-  };
+    applyTheme(mode);
+  }, []);
 
   return { theme, setTheme };
 }

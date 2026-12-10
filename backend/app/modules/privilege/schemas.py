@@ -21,7 +21,7 @@ class Tier(StrEnum):
 
 
 ROLE_CAPS: dict[str, set[Cap]] = {
-    "tenant": {Cap.LISTING_BROWSE},
+    "tenant": {Cap.LISTING_BROWSE, Cap.INQUIRY_SEND},
     "host": {Cap.LISTING_BROWSE, Cap.LISTING_CREATE},
-    "admin": {Cap.ADMIN, Cap.LISTING_BROWSE, Cap.LISTING_CREATE},
+    "admin": {Cap.ADMIN, Cap.LISTING_BROWSE, Cap.LISTING_CREATE, Cap.INQUIRY_SEND},
 }

@@ -3,7 +3,11 @@ from __future__ import annotations
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.main import create_app
+from tests.test_env import apply_test_env
+
+apply_test_env()
+
+from app.main import create_app  # noqa: E402
 
 
 @pytest.fixture

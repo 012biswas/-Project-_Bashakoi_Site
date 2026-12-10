@@ -23,6 +23,7 @@ uv run uvicorn app.main:app --reload --port 8000
 - Copy `.env.example` → `.env`
 - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (secret key stays on the backend)
 - `DATABASE_URL` must point at a Postgres database that already has `db/000_schema.sql` applied
+- Unit tests do not use `.env` or GitHub secrets. `tests/test_env.py` supplies empty connection values before the app is imported. Real `DATABASE_URL` and `SUPABASE_SECRET_KEY` stay on your machine.
 
 ## Frontend
 

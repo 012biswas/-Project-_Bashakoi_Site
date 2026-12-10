@@ -44,9 +44,10 @@ class AuthGateway:
         return {"id": str(user.id), "email": user.email}
 
     async def sign_in(self, email: str, password: str) -> dict[str, Any]:
-        client = self._require()
+        self._require()
 
         def _call() -> Any:
+            client = _new_supabase_client()
             return client.auth.sign_in_with_password({"email": email, "password": password})
 
         res = await asyncio.to_thread(_call)
@@ -77,16 +78,47 @@ class AuthGateway:
 
 
 class StorageGateway:
-    """Thin Supabase Storage. Wired in I3+."""
+    """Thin Supabase Storage wrapper."""
+
+    def __init__(self) -> None:
+        self._client: Any = None
+
+    def bind(self, client: Any) -> None:
+        self._client = client
+
+    def _require(self) -> Any:
+        if self._client is None:
+            raise RuntimeError("Supabase is not configured")
+        return self._client
 
     async def upload(self, bucket: str, path: str, data: bytes, mime: str) -> None:
-        raise NotImplementedError("I3: StorageGateway.upload")
+        client = self._require()
 
-    async def signed_url(self, path: str) -> str:
-        raise NotImplementedError("I3: StorageGateway.signed_url")
+        def _call() -> Any:
+            return client.storage.from_(bucket).upload(
+                path, data, file_options={"content-type": mime, "upsert": "true"}
+            )
 
-    async def delete(self, path: str) -> None:
-        raise NotImplementedError("I3: StorageGateway.delete")
+        await asyncio.to_thread(_call)
+
+    async def signed_url(self, bucket: str, path: str, expires_in: int = 3600) -> str:
+        client = self._require()
+
+        def _call() -> Any:
+            return client.storage.from_(bucket).create_signed_url(path, expires_in)
+
+        res = await asyncio.to_thread(_call)
+        if isinstance(res, dict):
+            return str(res.get("signedURL") or res.get("signedUrl") or "")
+        return ""
+
+    async def delete(self, bucket: str, path: str) -> None:
+        client = self._require()
+
+        def _call() -> Any:
+            return client.storage.from_(bucket).remove([path])
+
+        await asyncio.to_thread(_call)
 
 
 class SupabaseHandler:
@@ -109,10 +141,9 @@ class SupabaseHandler:
                 statement_cache_size=0,
             )
         if settings.supabase_url and settings.supabase_secret_key and self._client is None:
-            from supabase import create_client
-
-            self._client = create_client(settings.supabase_url, settings.supabase_secret_key)
+            self._client = _new_supabase_client()
             self.auth.bind(self._client)
+            self.storage.bind(self._client)
         self._started = True
 
     async def stop(self) -> None:
@@ -121,6 +152,7 @@ class SupabaseHandler:
             self.pool = None
         self._client = None
         self.auth.bind(None)
+        self.storage.bind(None)
         self._started = False
 
     @asynccontextmanager
@@ -163,6 +195,16 @@ class SupabaseHandler:
             return True
         except Exception:
             return False
+
+
+def _new_supabase_client() -> Any:
+    from supabase import ClientOptions, create_client
+
+    return create_client(
+        settings.supabase_url,
+        settings.supabase_secret_key,
+        options=ClientOptions(auto_refresh_token=False, persist_session=False),
+    )
 
 
 _handler = SupabaseHandler()

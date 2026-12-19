@@ -60,7 +60,14 @@ export const router = createBrowserRouter([
       { path: "analytics/areas/:id", element: <PlaceholderPage title="Area detail (I8)" /> },
       { path: "notifications", element: <PlaceholderPage title="Notifications (I4)" /> },
       { path: "verification", element: <PlaceholderPage title="Verification (I11)" /> },
-      { path: "admin/*", element: <PlaceholderPage title="Admin (I11)" /> },
+      {
+        path: "admin/*",
+        element: (
+          <RequireAuth cap="admin.*">
+            <PlaceholderPage title="Admin (I11)" />
+          </RequireAuth>
+        ),
+      },
     ],
   },
 ]);

@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiError, login } from "@/features/auth/api";
 import { applyServerErrors } from "@/shared/lib/applyServerErrors";
-import { useAuthStore } from "@/shared/stores/authStore";
+import { applyAuthResponse } from "@/features/auth/hooks";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 
@@ -24,14 +24,17 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const setSession = useAuthStore((state) => state.setSession);
   const form = useForm<LoginForm>({ defaultValues: { email: "", password: "" } });
 
   async function onSubmit(values: LoginForm) {
     try {
       const session = await login(values);
-      setSession(session.access_token, session.user);
-      navigate(nextPath(params.get("next")));
+      if (applyAuthResponse(session)) {
+        navigate(nextPath(params.get("next")));
+      } else if (session.mfa_required) {
+        // The two-factor code screen is a UI decision still to be made (see useVerifyMfa).
+        form.setError("root", { message: "Two-factor code required" });
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         applyServerErrors(form.setError, err);

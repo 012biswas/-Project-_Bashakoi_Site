@@ -53,7 +53,7 @@ export function ChatThreadPage() {
       </div>
 
       <div className="flex min-h-64 flex-col gap-2 rounded border border-border p-3">
-        {(query.data ?? []).map((m) => {
+        {(query.data?.items ?? []).map((m) => {
           const mine = m.sender_id === user?.id;
           return (
             <div

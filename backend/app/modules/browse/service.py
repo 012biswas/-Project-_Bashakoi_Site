@@ -1,134 +1,141 @@
-"""Available listings for the browse page with basic filters."""
+"""Browse: search, listing detail, view events and host directory."""
 
 from __future__ import annotations
 
+import asyncio
+from typing import Any
 from uuid import UUID
 
 from app.core.errors import NotFound
-from app.core.sqlbuilder import Sql
-from app.modules.browse.schemas import ListingCard, ListingDetail, ListingPage
-from app.modules.listings.service import MEDIA_BUCKET
+from app.modules.browse import repo
+from app.modules.browse.filters import CARD_SELECT, COUNT_SELECT, ListingFilter, listing_query
+from app.modules.browse.schemas import (
+    EventCreate,
+    HostDetail,
+    HostPage,
+    HostSummary,
+    ListingCard,
+    ListingDetail,
+    ListingPage,
+)
+from app.modules.listings.service import signed_url
+from app.modules.users.service import get_person
 from app.supabase_handler.handler import SupabaseHandler
 
-_COLUMNS = (
-    "v.listing_id, v.title, v.monthly_rent, v.property_type, "
-    "v.bedrooms, v.bathrooms, v.area_name, v.host_rating"
-)
+BOUNCE_SECONDS = 5
 
 
-def build_browse_filter(
-    area_id: int | None = None,
-    rent_min: float | None = None,
-    rent_max: float | None = None,
-    bedrooms_min: int | None = None,
-    type_code: str | None = None,
-) -> Sql:
-    sql = Sql()
-    if area_id is not None:
-        sql.add("v.area_id = {}", area_id)
-    if rent_min is not None:
-        sql.add("v.monthly_rent >= {}", rent_min)
-    if rent_max is not None:
-        sql.add("v.monthly_rent <= {}", rent_max)
-    if bedrooms_min is not None:
-        sql.add("v.bedrooms >= {}", bedrooms_min)
-    if type_code:
-        sql.add("v.property_type = {}", type_code)
-    return sql
+async def cards_from_rows(db: SupabaseHandler, rows: list[dict[str, Any]]) -> list[ListingCard]:
+    """Turn card rows into DTOs, signing cover photo URLs concurrently."""
+    urls = await asyncio.gather(*(signed_url(db, r.get("cover_path")) for r in rows))
+    out = []
+    for row, url in zip(rows, urls, strict=True):
+        data = {k: v for k, v in row.items() if k not in ("cover_path", "property_id")}
+        out.append(ListingCard.model_validate({**data, "cover_url": url}))
+    return out
 
 
-async def list_listings(
-    db: SupabaseHandler,
-    page: int,
-    page_size: int,
-    area_id: int | None = None,
-    rent_min: float | None = None,
-    rent_max: float | None = None,
-    bedrooms_min: int | None = None,
-    type_code: str | None = None,
+async def search_cards(
+    db: SupabaseHandler, f: ListingFilter, viewer: dict[str, Any] | None
+) -> tuple[list[ListingCard], int]:
+    """The single search path: browse, favorites, map popups and compare all come through here."""
+    sql, params = listing_query(f, viewer, COUNT_SELECT, order=False, paginate=False)
+    total = await db.fetchval(sql, *params) or 0
+    sql, params = listing_query(f, viewer, CARD_SELECT)
+    return await cards_from_rows(db, await db.fetch(sql, *params)), total
+
+
+async def search_listings(
+    db: SupabaseHandler, f: ListingFilter, viewer: dict[str, Any]
 ) -> ListingPage:
-    flt = build_browse_filter(area_id, rent_min, rent_max, bedrooms_min, type_code)
-    where = flt.where()
-    total_row = await db.fetchrow(
-        f"select count(*)::int as total from v_available_listings v {where}",
-        *flt.params,
-    )
-    total = int(total_row["total"]) if total_row else 0
-
-    limit_idx = len(flt.params) + 1
-    offset_idx = len(flt.params) + 2
-    offset = (page - 1) * page_size
-    rows = await db.fetch(
-        f"""
-        select {_COLUMNS},
-               coalesce(u.display_name, u.full_name) as host_name,
-               (
-                 select pm.storage_path from property_media pm
-                 where pm.property_id = v.property_id
-                 order by pm.is_cover desc, pm.sort_order asc, pm.uploaded_at asc
-                 limit 1
-               ) as cover_path
-        from v_available_listings v
-        left join users u on u.id = v.host_id
-        {where}
-        order by v.available_since desc nulls last, v.listing_id
-        limit ${limit_idx} offset ${offset_idx}
-        """,
-        *flt.params,
-        page_size,
-        offset,
-    )
-    items: list[ListingCard] = []
-    for row in rows:
-        cover_url = await _signed(db, row.pop("cover_path", None))
-        items.append(ListingCard.model_validate({**row, "cover_url": cover_url}))
-
-    return ListingPage(items=items, total=total, page=page, page_size=page_size)
+    items, total = await search_cards(db, f, viewer)
+    return ListingPage(items=items, total=total, page=f.page, page_size=f.page_size)
 
 
-async def get_listing_detail(db: SupabaseHandler, listing_id: UUID) -> ListingDetail:
-    row = await db.fetchrow(
-        """
-        select l.listing_id, l.title, l.description, l.monthly_rent,
-               pt.code as property_type, p.bedrooms, p.bathrooms, p.size_sqft,
-               p.address_line, p.property_id, p.host_id,
-               a.name as area_name,
-               coalesce(u.display_name, u.full_name) as host_name,
-               ur.weighted_avg as host_rating
-        from listings l
-        join properties p on p.property_id = l.property_id
-        join property_types pt on pt.type_id = p.type_id
-        left join areas a on a.area_id = p.area_id
-        left join users u on u.id = p.host_id
-        left join user_reputation ur on ur.user_id = p.host_id
-        where l.listing_id = $1 and l.deleted_at is null
-        """,
-        listing_id,
-    )
+async def get_listing_detail(
+    db: SupabaseHandler, viewer: dict[str, Any], listing_id: UUID
+) -> ListingDetail:
+    row = await repo.detail_row(db, listing_id, viewer["id"])
     if row is None:
         raise NotFound("listing.not_found", "Listing not found")
-
-    media_rows = await db.fetch(
-        """
-        select storage_path from property_media
-        where property_id = $1
-        order by is_cover desc, sort_order asc, uploaded_at asc
-        """,
-        row.pop("property_id"),
+    prop_id, host_id = row.pop("property_id"), row.get("host_id")
+    media_rows = await _media(db, prop_id)
+    host = await repo.host_brief(db, host_id) if host_id else None
+    breakdown = None
+    if viewer["role"] == "tenant":
+        breakdown = await repo.match_breakdown(db, viewer["id"], listing_id)
+    match = await db.fetchval(
+        "select score::float from recommendations "
+        "where tenant_id = $1 and listing_id = $2 and model_id is null",
+        viewer["id"],
+        listing_id,
     )
-    media_urls: list[str] = []
-    for m in media_rows:
-        url = await _signed(db, m["storage_path"])
-        if url:
-            media_urls.append(url)
-    cover_url = media_urls[0] if media_urls else None
-    return ListingDetail.model_validate({**row, "cover_url": cover_url, "media": media_urls})
+    detail = ListingDetail.model_validate(
+        {
+            **row,
+            "host": host,
+            "host_name": host["name"] if host else None,
+            "host_rating": host["rating"] if host else None,
+            "restrictions": await repo.restrictions_row(db, listing_id),
+            "amenities": await repo.amenity_codes(db, prop_id),
+            "landmarks": await repo.nearby_landmarks(db, prop_id),
+            "media": media_rows,
+            "cover_url": media_rows[0] if media_rows else None,
+            "match_pct": match,
+            "breakdown": breakdown,
+        }
+    )
+    await repo.record_event(db, listing_id, viewer["id"], "view")
+    return detail
 
 
-async def _signed(db: SupabaseHandler, path: str | None) -> str | None:
-    if not path:
-        return None
-    try:
-        return await db.storage.signed_url(MEDIA_BUCKET, path)
-    except Exception:
-        return None
+async def _media(db: SupabaseHandler, property_id: UUID) -> list[str]:
+    from app.modules.listings.repo import media_rows
+
+    rows = await media_rows(db, property_id)
+    urls = await asyncio.gather(*(signed_url(db, r["storage_path"]) for r in rows))
+    return [u for u in urls if u]
+
+
+async def record_listing_event(
+    db: SupabaseHandler, viewer: dict[str, Any], listing_id: UUID, body: EventCreate
+) -> None:
+    """Clients report what happened; the server decides whether it counts as a bounce."""
+    if body.type != "dwell":
+        await repo.record_event(db, listing_id, viewer["id"], body.type, session_id=body.session_id)
+        return
+    seconds = body.dwell_seconds or 0
+    if seconds < BOUNCE_SECONDS:
+        await repo.record_event(db, listing_id, viewer["id"], "bounce", seconds, body.session_id)
+    else:
+        await repo.set_last_view_dwell(db, listing_id, viewer["id"], seconds)
+
+
+async def list_hosts(
+    db: SupabaseHandler,
+    viewer: dict[str, Any],
+    q: str | None,
+    min_rating: float | None,
+    verified_only: bool,
+    page: int,
+    page_size: int,
+) -> HostPage:
+    rows, total = await repo.list_hosts(
+        db, viewer["id"], q, min_rating, verified_only, page_size, (page - 1) * page_size
+    )
+    return HostPage(
+        items=[HostSummary.model_validate(r) for r in rows],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+async def get_host_detail(db: SupabaseHandler, viewer: dict[str, Any], host_id: UUID) -> HostDetail:
+    profile = await get_person(db, viewer, host_id)
+    if profile.role != "host":
+        raise NotFound("host.not_found", "Host not found")
+    cards, _ = await search_cards(
+        db, ListingFilter(host_id=host_id, compatible_only=False, page_size=20), viewer
+    )
+    return HostDetail(profile=profile, listings=cards)

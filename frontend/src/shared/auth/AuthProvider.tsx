@@ -1,33 +1,32 @@
 import { useEffect, type ReactNode } from "react";
 
+import { refreshAccessToken } from "@/api/client";
 import { fetchMe } from "@/features/auth/api";
 import { useAuthStore } from "@/shared/stores/authStore";
 
-/** Re-checks a persisted access token with GET /me on load. */
+/**
+ * On load the access token is gone (memory only), so trade the httpOnly refresh cookie
+ * for a new one, then load /me. Failure just means "signed out".
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const token = useAuthStore((state) => state.token);
-  const setUser = useAuthStore((state) => state.setUser);
-  const setStatus = useAuthStore((state) => state.setStatus);
-  const clear = useAuthStore((state) => state.clear);
-
   useEffect(() => {
     let cancelled = false;
+    const store = useAuthStore.getState();
 
     async function boot() {
+      store.setStatus("loading");
+      const token = await refreshAccessToken();
       if (!token) {
-        setStatus("ready");
+        if (!cancelled) store.clear();
         return;
       }
-      setStatus("loading");
       try {
-        const user = await fetchMe();
-        if (!cancelled) {
-          setUser(user);
-        }
+        const me = await fetchMe();
+        if (cancelled) return;
+        store.setUser(me);
+        store.setEulaRequired(me.eula_required ?? false);
       } catch {
-        if (!cancelled) {
-          clear();
-        }
+        if (!cancelled) store.clear();
       }
     }
 
@@ -35,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [token, setUser, setStatus, clear]);
+  }, []);
 
   return children;
 }

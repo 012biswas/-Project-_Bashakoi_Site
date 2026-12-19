@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { ApiError, signup } from "@/features/auth/api";
 import { applyServerErrors } from "@/shared/lib/applyServerErrors";
-import { useAuthStore } from "@/shared/stores/authStore";
+import { applyAuthResponse } from "@/features/auth/hooks";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Select } from "@/shared/ui/Select";
@@ -19,7 +19,6 @@ type SignupForm = {
 export function SignupPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const setSession = useAuthStore((state) => state.setSession);
   const form = useForm<SignupForm>({
     defaultValues: { email: "", password: "", full_name: "", role: "tenant" },
   });
@@ -27,8 +26,7 @@ export function SignupPage() {
   async function onSubmit(values: SignupForm) {
     try {
       const session = await signup(values);
-      setSession(session.access_token, session.user);
-      navigate("/app/dashboard");
+      if (applyAuthResponse(session)) navigate("/app/dashboard");
     } catch (err) {
       if (err instanceof ApiError) {
         applyServerErrors(form.setError, err);

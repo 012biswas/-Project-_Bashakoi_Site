@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     hold_hours: int = 48
     settle_days: int = 30
     feature_bounce_score: bool = False
+    use_pg_cron: bool = False  # true when Supabase pg_cron already runs the DB-side jobs
+    cookie_secure: bool = False  # set true behind HTTPS
+    auth_rate_limit: str = "20/minute"
+
+    media_bucket: str = "listing-media"
+    nid_bucket: str = "nid-temp"
+    max_media_bytes: int = 5 * 1024 * 1024
+    max_media_per_listing: int = 10
 
     assessment_underpriced_threshold: float = -0.15
     assessment_overpriced_threshold: float = 0.15

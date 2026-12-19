@@ -57,6 +57,7 @@ class AuthGateway:
             raise RuntimeError("Supabase did not return a session")
         return {
             "access_token": session.access_token,
+            "refresh_token": getattr(session, "refresh_token", None),
             "user_id": str(user.id),
             "email": user.email,
         }
@@ -75,6 +76,90 @@ class AuthGateway:
         if user is None or getattr(user, "id", None) is None:
             return None
         return {"id": str(user.id), "email": getattr(user, "email", None)}
+
+    async def refresh(self, refresh_token: str) -> dict[str, Any]:
+        self._require()
+
+        def _call() -> Any:
+            return _new_supabase_client().auth.refresh_session(refresh_token)
+
+        res = await asyncio.to_thread(_call)
+        session, user = res.session, res.user
+        if session is None or user is None:
+            raise RuntimeError("Supabase did not return a session")
+        return {
+            "access_token": session.access_token,
+            "refresh_token": session.refresh_token,
+            "user_id": str(user.id),
+            "email": user.email,
+        }
+
+    async def sign_out(self, access_token: str) -> None:
+        client = self._require()
+        try:
+            await asyncio.to_thread(lambda: client.auth.admin.sign_out(access_token))
+        except Exception:
+            return None
+
+    async def reset_password(self, email: str) -> None:
+        self._require()
+        await asyncio.to_thread(lambda: _new_supabase_client().auth.reset_password_for_email(email))
+
+    async def delete_user(self, user_id: str) -> None:
+        client = self._require()
+        await asyncio.to_thread(lambda: client.auth.admin.delete_user(user_id))
+
+    def _mfa(self, access: str, refresh: str | None) -> Any:
+        client = _new_supabase_client()
+        client.auth.set_session(access, refresh or "")
+        return client.auth.mfa
+
+    async def mfa_verified_factor(self, access: str, refresh: str | None) -> str | None:
+        """Return the id of the user's verified TOTP factor, if any."""
+
+        def _call() -> str | None:
+            factors = self._mfa(access, refresh).list_factors()
+            for f in getattr(factors, "totp", []) or []:
+                if getattr(f, "status", "") == "verified":
+                    return str(f.id)
+            return None
+
+        return await asyncio.to_thread(_call)
+
+    async def mfa_enroll(self, access: str, refresh: str | None) -> dict[str, Any]:
+        def _call() -> Any:
+            return self._mfa(access, refresh).enroll({"factor_type": "totp"})
+
+        res = await asyncio.to_thread(_call)
+        return {"factor_id": str(res.id), "uri": res.totp.uri, "secret": res.totp.secret}
+
+    async def mfa_challenge_verify(
+        self, access: str, refresh: str | None, factor_id: str, code: str
+    ) -> dict[str, Any]:
+        """Challenge and verify in one step; returns the upgraded (aal2) session."""
+
+        def _call() -> Any:
+            client = _new_supabase_client()
+            client.auth.set_session(access, refresh or "")
+            ch = client.auth.mfa.challenge({"factor_id": factor_id})
+            res = client.auth.mfa.verify(
+                {"factor_id": factor_id, "challenge_id": ch.id, "code": code}
+            )
+            return res
+
+        res = await asyncio.to_thread(_call)
+        user = res.user
+        return {
+            "access_token": res.access_token,
+            "refresh_token": getattr(res, "refresh_token", None),
+            "user_id": str(user.id),
+            "email": user.email,
+        }
+
+    async def mfa_unenroll(self, access: str, refresh: str | None, factor_id: str) -> None:
+        await asyncio.to_thread(
+            lambda: self._mfa(access, refresh).unenroll({"factor_id": factor_id})
+        )
 
 
 class StorageGateway:
@@ -112,6 +197,10 @@ class StorageGateway:
             return str(res.get("signedURL") or res.get("signedUrl") or "")
         return ""
 
+    async def download(self, bucket: str, path: str) -> bytes:
+        client = self._require()
+        return bytes(await asyncio.to_thread(lambda: client.storage.from_(bucket).download(path)))
+
     async def delete(self, bucket: str, path: str) -> None:
         client = self._require()
 
@@ -139,6 +228,7 @@ class SupabaseHandler:
                 min_size=2,
                 max_size=10,
                 statement_cache_size=0,
+                init=_register_json_codecs,
             )
         if settings.supabase_url and settings.supabase_secret_key and self._client is None:
             self._client = _new_supabase_client()
@@ -181,6 +271,12 @@ class SupabaseHandler:
             row = await conn.fetchrow(sql, *args)
             return dict(row) if row else None
 
+    async def fetchval(self, sql: str, *args: Any) -> Any:
+        if self.pool is None:
+            raise RuntimeError("Database pool not started")
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(sql, *args)
+
     async def execute(self, sql: str, *args: Any) -> str:
         if self.pool is None:
             raise RuntimeError("Database pool not started")
@@ -195,6 +291,12 @@ class SupabaseHandler:
             return True
         except Exception:
             return False
+
+
+async def _register_json_codecs(conn: Any) -> None:
+    """Return json/jsonb as Python objects and accept them on input."""
+    for typ in ("json", "jsonb"):
+        await conn.set_type_codec(typ, encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
 
 
 def _new_supabase_client() -> Any:

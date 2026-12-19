@@ -4,11 +4,21 @@ import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuthStore } from "@/shared/stores/authStore";
 
-/** Sends signed-out visitors to /login?next=… once the session check has finished. */
-export function RequireAuth({ children }: { children: ReactNode }) {
+type Props = {
+  children: ReactNode;
+  /** Optional capability the user must hold (e.g. "admin.*"); otherwise back to the dashboard. */
+  cap?: string;
+};
+
+/**
+ * Sends signed-out visitors to /login?next=…, users who still owe the current EULA to /eula,
+ * and users lacking `cap` to the dashboard — once the session check has finished.
+ */
+export function RequireAuth({ children, cap }: Props) {
   const { t } = useTranslation();
   const status = useAuthStore((state) => state.status);
   const user = useAuthStore((state) => state.user);
+  const eulaRequired = useAuthStore((state) => state.eulaRequired);
   const location = useLocation();
 
   if (status !== "ready") {
@@ -17,6 +27,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (!user) {
     const next = encodeURIComponent(`${location.pathname}${location.search}`);
     return <Navigate to={`/login?next=${next}`} replace />;
+  }
+  if (eulaRequired && location.pathname !== "/eula") {
+    return <Navigate to="/eula" replace />;
+  }
+  if (cap && !user.capabilities.includes(cap)) {
+    return <Navigate to="/app/dashboard" replace />;
   }
   return children;
 }

@@ -1,5 +1,6 @@
 """Pydantic schemas for auth."""
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -11,6 +12,7 @@ class SignupRequest(BaseModel):
     password: str = Field(min_length=6, max_length=128)
     full_name: str = Field(min_length=1, max_length=120)
     role: Literal["tenant", "host"]
+    eula_version: str | None = None
 
 
 class LoginRequest(BaseModel):
@@ -26,10 +28,53 @@ class AuthUser(BaseModel):
     capabilities: list[str]
 
 
+class MeResponse(AuthUser):
+    eula_required: bool = False
+
+
 class AuthResponse(BaseModel):
-    access_token: str
+    """Session, or ``mfa_required`` with a ``challenge_id`` to finish via /auth/mfa/verify."""
+
+    access_token: str | None = None
     token_type: str = "bearer"
-    user: AuthUser
+    user: AuthUser | None = None
+    mfa_required: bool = False
+    challenge_id: str | None = None
 
 
-MeResponse = AuthUser
+class MfaVerifyRequest(BaseModel):
+    challenge_id: str
+    code: str = Field(min_length=6, max_length=8)
+
+
+class MfaEnrollResponse(BaseModel):
+    factor_id: str
+    uri: str
+    secret: str
+
+
+class MfaEnrollConfirm(BaseModel):
+    factor_id: str
+    code: str = Field(min_length=6, max_length=8)
+
+
+class MfaStatus(BaseModel):
+    enabled: bool
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class EulaCurrent(BaseModel):
+    version: str
+    document_url: str
+    effective_from: datetime
+
+
+class EulaAccept(BaseModel):
+    version: str
+
+
+class Ok(BaseModel):
+    ok: bool = True

@@ -16,7 +16,7 @@ async def test_sign_in_uses_ephemeral_client_not_shared(monkeypatch: pytest.Monk
     class EphemeralAuth:
         def sign_in_with_password(self, creds: dict) -> SimpleNamespace:
             return SimpleNamespace(
-                session=SimpleNamespace(access_token="tok-123"),
+                session=SimpleNamespace(access_token="tok-123", refresh_token="ref-1"),
                 user=SimpleNamespace(id="user-1", email=creds["email"]),
             )
 
@@ -28,5 +28,10 @@ async def test_sign_in_uses_ephemeral_client_not_shared(monkeypatch: pytest.Monk
     gw.bind(SimpleNamespace(auth=SharedAuth()))
 
     result = await gw.sign_in("a@b.com", "secret123")
-    assert result == {"access_token": "tok-123", "user_id": "user-1", "email": "a@b.com"}
+    assert result == {
+        "access_token": "tok-123",
+        "refresh_token": "ref-1",
+        "user_id": "user-1",
+        "email": "a@b.com",
+    }
     assert shared_called is False

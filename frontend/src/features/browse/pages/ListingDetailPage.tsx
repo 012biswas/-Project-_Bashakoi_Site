@@ -59,9 +59,9 @@ export function ListingDetailPage() {
       {item.address_line ? <p className="mt-2 text-sm">{item.address_line}</p> : null}
       {item.description ? <p className="mt-3 text-sm">{item.description}</p> : null}
 
-      {item.media.length > 0 ? (
+      {(item.media?.length ?? 0) > 0 ? (
         <div className="mt-4 grid grid-cols-2 gap-2">
-          {item.media.map((url) => (
+          {(item.media ?? []).map((url) => (
             <img key={url} src={url} alt={item.title} className="h-40 w-full object-cover" />
           ))}
         </div>

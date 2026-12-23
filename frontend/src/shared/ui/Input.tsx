@@ -1,18 +1,10 @@
 import { forwardRef, type InputHTMLAttributes } from "react";
 
 import { cn } from "@/shared/lib/cn";
+import { controlClass } from "@/shared/ui/control";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
-    return (
-      <input
-        ref={ref}
-        className={cn(
-          "w-full rounded-md border border-border bg-background px-3 py-2 text-sm",
-          className,
-        )}
-        {...props}
-      />
-    );
+    return <input ref={ref} className={cn(controlClass, "h-10", className)} {...props} />;
   },
 );

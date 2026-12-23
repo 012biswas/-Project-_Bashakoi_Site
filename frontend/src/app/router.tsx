@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
+import { AuthLayout } from "@/app/layouts/AuthLayout";
 import { DashboardLayout } from "@/app/layouts/DashboardLayout";
 import { PublicLayout } from "@/app/layouts/PublicLayout";
+import { EulaPage } from "@/features/auth/pages/EulaPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { SignupPage } from "@/features/auth/pages/SignupPage";
 import { BrowsePage } from "@/features/browse/pages/BrowsePage";
@@ -25,9 +27,14 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <LandingPage /> },
       { path: "/health", element: <HealthPage /> },
+    ],
+  },
+  {
+    element: <AuthLayout />,
+    children: [
       { path: "/login", element: <LoginPage /> },
       { path: "/signup", element: <SignupPage /> },
-      { path: "/eula", element: <PlaceholderPage title="EULA (I1)" /> },
+      { path: "/eula", element: <EulaPage /> },
     ],
   },
   {
@@ -41,30 +48,30 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: "dashboard", element: <DashboardPage /> },
       { path: "profile", element: <ProfilePage /> },
-      { path: "preferences", element: <PlaceholderPage title="Preferences (I2)" /> },
+      { path: "preferences", element: <PlaceholderPage titleKey="nav.preferences" /> },
       { path: "settings", element: <SettingsPage /> },
       { path: "listings", element: <ListingsPage /> },
       { path: "listings/new", element: <NewListingPage /> },
       { path: "listings/:id/edit", element: <EditListingPage /> },
       { path: "browse", element: <BrowsePage /> },
       { path: "browse/listings/:id", element: <ListingDetailPage /> },
-      { path: "browse/hosts/:id", element: <PlaceholderPage title="Host detail (I2)" /> },
-      { path: "browse/tenants/:id", element: <PlaceholderPage title="Tenant detail (I4)" /> },
-      { path: "compare", element: <PlaceholderPage title="Compare (I10)" /> },
-      { path: "favorites", element: <PlaceholderPage title="Favorites (I4)" /> },
-      { path: "saved-searches", element: <PlaceholderPage title="Saved searches (I4)" /> },
+      { path: "browse/hosts/:id", element: <PlaceholderPage titleKey="nav.hostDetail" /> },
+      { path: "browse/tenants/:id", element: <PlaceholderPage titleKey="nav.tenantDetail" /> },
+      { path: "compare", element: <PlaceholderPage titleKey="nav.compare" /> },
+      { path: "favorites", element: <PlaceholderPage titleKey="nav.favorites" /> },
+      { path: "saved-searches", element: <PlaceholderPage titleKey="nav.savedSearches" /> },
       { path: "inbox", element: <InboxPage /> },
       { path: "inbox/:conversationId", element: <ChatThreadPage /> },
-      { path: "bookings", element: <PlaceholderPage title="Bookings (I7)" /> },
-      { path: "analytics", element: <PlaceholderPage title="Analytics (I8)" /> },
-      { path: "analytics/areas/:id", element: <PlaceholderPage title="Area detail (I8)" /> },
-      { path: "notifications", element: <PlaceholderPage title="Notifications (I4)" /> },
-      { path: "verification", element: <PlaceholderPage title="Verification (I11)" /> },
+      { path: "bookings", element: <PlaceholderPage titleKey="nav.bookings" /> },
+      { path: "analytics", element: <PlaceholderPage titleKey="nav.analytics" /> },
+      { path: "analytics/areas/:id", element: <PlaceholderPage titleKey="nav.areaDetail" /> },
+      { path: "notifications", element: <PlaceholderPage titleKey="nav.notifications" /> },
+      { path: "verification", element: <PlaceholderPage titleKey="nav.verification" /> },
       {
         path: "admin/*",
         element: (
           <RequireAuth cap="admin.*">
-            <PlaceholderPage title="Admin (I11)" />
+            <PlaceholderPage titleKey="nav.admin" />
           </RequireAuth>
         ),
       },

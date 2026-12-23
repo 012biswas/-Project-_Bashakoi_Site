@@ -26,3 +26,12 @@ export const useHeatmap = (metric?: "density" | "rent") =>
     queryKey: ["map", "heatmap", metric],
     queryFn: async () => unwrap(await client.GET("/map/heatmap", { params: { query: { metric } } })),
   });
+
+/** The card for a clicked marker that is not on the current result page. */
+export const useListingById = (id: string | null) =>
+  useQuery({
+    queryKey: ["browse", "listings", "by-id", id],
+    enabled: id !== null,
+    queryFn: async () =>
+      unwrap(await client.GET("/browse/listings", { params: { query: { ids: [id!] } } })),
+  });

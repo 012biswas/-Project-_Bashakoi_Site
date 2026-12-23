@@ -10,3 +10,8 @@ export function formatSqft(n: number): string {
 export function formatDate(iso: string): string {
   return iso.slice(0, 10);
 }
+
+/** Compact rent for map pins, e.g. ৳25k. */
+export function formatMoneyShort(amount: number): string {
+  return amount >= 1000 ? `৳${Number((amount / 1000).toFixed(1))}k` : `৳${amount}`;
+}

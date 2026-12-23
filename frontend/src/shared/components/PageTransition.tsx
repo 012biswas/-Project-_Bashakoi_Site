@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 
-/** Framer Motion page transition — stub wrapper for I0 */
+/** Short fade on route change; disabled for reduced-motion users (styles/index.css). */
 export function PageTransition({ children }: { children: ReactNode }) {
-  return <div className="animate-in fade-in duration-150">{children}</div>;
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="page-in">
+      {children}
+    </div>
+  );
 }

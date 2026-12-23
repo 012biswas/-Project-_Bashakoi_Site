@@ -1,15 +1,8 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-export function Card({
-  className,
-  children,
-  ...props
-}: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
-  return (
-    <div className={cn("rounded-lg border border-border p-4", className)} {...props}>
-      {children}
-    </div>
-  );
+/** Content row or tile inside a Panel. */
+export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("rounded-row border border-border bg-card p-4", className)} {...props} />;
 }

@@ -1,93 +1,59 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
-import { client } from "@/api/client";
+import { InquiryForm } from "@/features/browse/components/InquiryForm";
+import { ListingFacts } from "@/features/browse/components/ListingFacts";
+import { useListingDetail } from "@/features/browse/hooks";
+import { MapCanvas } from "@/features/map/components/MapCanvas";
 import { useCan } from "@/shared/auth/useCan";
+import { LoadingBoundary } from "@/shared/components/LoadingBoundary";
+import { PhotoGallery } from "@/shared/components/PhotoGallery";
 import { formatMoney } from "@/shared/lib/format";
-import { Button } from "@/shared/ui/Button";
-import { Input } from "@/shared/ui/Input";
+import { Card } from "@/shared/ui/Card";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
 
 export function ListingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const canInquire = useCan("inquiry.send");
-  const [message, setMessage] = useState("");
-
-  const query = useQuery({
-    queryKey: ["browse", "listing", id],
-    enabled: Boolean(id),
-    queryFn: async () => {
-      const { data, error } = await client.GET("/browse/listings/{listing_id}", {
-        params: { path: { listing_id: id! } },
-      });
-      if (!data) throw new Error(String(error ?? "Listing not found"));
-      return data;
-    },
-  });
-
-  const inquire = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await client.POST("/listings/{listing_id}/inquiries", {
-        params: { path: { listing_id: id! } },
-        body: { message },
-      });
-      if (!data) throw new Error(String(error ?? "Could not send inquiry"));
-      return data;
-    },
-    onSuccess: (res) => {
-      navigate(`/app/inbox/${res.conversation_id}`);
-    },
-  });
-
-  if (query.isPending) return <p className="p-6 text-sm">{t("common.loading")}</p>;
-  if (query.isError || !query.data) return <p className="p-6 text-sm text-danger">Not found</p>;
-
+  const query = useListingDetail(id);
   const item = query.data;
 
   return (
-    <section className="mx-auto max-w-2xl p-6">
-      <h1 className="text-xl font-semibold">{item.title}</h1>
-      <p className="mt-1 text-lg">{formatMoney(item.monthly_rent)}</p>
-      {item.host_name ? <p className="mt-1 text-sm text-muted">Posted by {item.host_name}</p> : null}
-      <p className="mt-1 text-sm text-muted">
-        {item.area_name ?? "—"} · {item.property_type ?? "—"} · {item.bedrooms ?? 0} bed ·{" "}
-        {item.bathrooms ?? 0} bath
-      </p>
-      {item.address_line ? <p className="mt-2 text-sm">{item.address_line}</p> : null}
-      {item.description ? <p className="mt-3 text-sm">{item.description}</p> : null}
-
-      {(item.media?.length ?? 0) > 0 ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {(item.media ?? []).map((url) => (
-            <img key={url} src={url} alt={item.title} className="h-40 w-full object-cover" />
-          ))}
-        </div>
-      ) : null}
-
-      {canInquire ? (
-        <form
-          className="mt-6 flex flex-col gap-2 border-t border-border pt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (message.trim()) inquire.mutate();
-          }}
-        >
-          <label className="text-sm font-medium">Send inquiry to {item.host_name ?? "host"}</label>
-          <Input
-            required
-            placeholder="Hi, is this property still available?"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-          {inquire.isError ? <p className="text-sm text-danger">{inquire.error.message}</p> : null}
-          <Button type="submit" disabled={inquire.isPending}>
-            {t("chat.send")}
-          </Button>
-        </form>
-      ) : null}
-    </section>
+    <LoadingBoundary query={query} skeleton={<Skeleton className="h-64 w-full" />}>
+      {() =>
+        item ? (
+          <section>
+            <PageHeader
+              title={item.title}
+              description={[item.address_line, item.area_name].filter(Boolean).join(", ")}
+              actions={<p className="text-2xl text-primary">{formatMoney(item.monthly_rent)}</p>}
+            />
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="flex flex-col gap-5 lg:col-span-2">
+                <PhotoGallery media={item.media ?? []} alt={item.title} />
+                <ListingFacts listing={item} />
+                {item.description ? <p className="text-sm">{item.description}</p> : null}
+              </div>
+              <div className="flex flex-col gap-4">
+                {item.latitude != null && item.longitude != null ? (
+                  <div className="h-64 border border-border">
+                    <MapCanvas pins={[{ id: item.listing_id, lat: item.latitude, lng: item.longitude }]} />
+                  </div>
+                ) : null}
+                {canInquire ? (
+                  <Card>
+                    <InquiryForm listingId={item.listing_id} hostName={item.host_name} />
+                  </Card>
+                ) : item.host_name ? (
+                  <p className="text-sm text-muted">{t("listing.postedBy", { name: item.host_name })}</p>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        ) : null
+      }
+    </LoadingBoundary>
   );
 }

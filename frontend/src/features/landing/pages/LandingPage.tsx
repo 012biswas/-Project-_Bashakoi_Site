@@ -1,15 +1,17 @@
-import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Beliefs } from "@/features/landing/components/Beliefs";
+import { Hero } from "@/features/landing/components/Hero";
+import { PhotoSlideshow } from "@/features/landing/components/PhotoSlideshow";
+import { Team } from "@/features/landing/components/Team";
+import { GeometricBackground } from "@/shared/components/GeometricBackground";
 
 export function LandingPage() {
-  const { t } = useTranslation();
   return (
-    <section className="mx-auto max-w-lg px-4 py-16">
-      <h1 className="text-2xl font-semibold">{t("app.name")}</h1>
-      <div className="mt-6 flex gap-4 text-sm">
-        <Link to="/login">{t("auth.login")}</Link>
-        <Link to="/signup">{t("auth.signup")}</Link>
-      </div>
-    </section>
+    <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-10">
+      <GeometricBackground />
+      <Hero />
+      <PhotoSlideshow />
+      <Beliefs />
+      <Team />
+    </div>
   );
 }

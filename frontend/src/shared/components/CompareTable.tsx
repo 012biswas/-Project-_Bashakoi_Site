@@ -10,7 +10,7 @@ export function CompareTable({
       <table className="w-full">
         <thead>
           <tr>
-            <th className="sticky left-0 bg-background p-2 text-left"> </th>
+            <th className="sticky left-0 bg-surface p-2 text-left"> </th>
             {columns.map((c) => (
               <th key={c.id} className="p-2">
                 {c.title}
@@ -21,11 +21,11 @@ export function CompareTable({
         <tbody>
           {rows.map((r) => (
             <tr key={r.key}>
-              <td className="sticky left-0 bg-background p-2 font-medium">{r.label}</td>
+              <td className="sticky left-0 bg-surface p-2">{r.label}</td>
               {r.values.map((v, i) => (
                 <td
                   key={i}
-                  className={r.best_index === i ? "bg-primary/10 p-2 font-semibold" : "p-2"}
+                  className={r.best_index === i ? "bg-surface-alt p-2 text-primary" : "p-2"}
                 >
                   {v ?? "—"}
                 </td>

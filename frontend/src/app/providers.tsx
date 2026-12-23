@@ -6,7 +6,7 @@ import { AuthProvider } from "@/shared/auth/AuthProvider";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { useAuthStore } from "@/shared/stores/authStore";
 import { Toast } from "@/shared/ui/Toast";
-import "@/shared/i18n";
+import i18n from "@/shared/i18n";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,9 +22,9 @@ function ThemeProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     let cancelled = false;
     void client.GET("/me/settings").then(({ data }) => {
-      if (!cancelled && data?.theme) {
-        setTheme(data.theme);
-      }
+      if (cancelled || !data) return;
+      if (data.theme) setTheme(data.theme);
+      if (data.language) void i18n.changeLanguage(data.language);
     });
     return () => {
       cancelled = true;

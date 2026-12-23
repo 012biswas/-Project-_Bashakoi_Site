@@ -4,15 +4,68 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#root {
-  min-height: 100%;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  /* Hierarchy comes from size and colour, not weight. */
+  h1,
+  h2,
+  h3,
+  h4,
+  th,
+  strong,
+  b {
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  margin: 0;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  background: var(--color-background);
-  color: var(--color-foreground);
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.page-in {
+  animation: page-in 150ms ease-out;
+}
+
+@keyframes slide-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.slideshow {
+  animation: slide-right 70s linear infinite;
+}
+
+.slideshow:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .slideshow {
+    animation: none;
+  }
 }

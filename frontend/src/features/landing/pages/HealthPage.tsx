@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { LoadingBoundary } from "@/shared/components/LoadingBoundary";
+import { Card } from "@/shared/ui/Card";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 async function fetchHealth(): Promise<{ status: string }> {
@@ -17,17 +19,13 @@ export function HealthPage() {
   const query = useQuery({ queryKey: ["health"], queryFn: fetchHealth });
 
   return (
-    <div className="mx-auto max-w-lg p-6">
-      <h1 className="mb-4 text-xl font-semibold">{t("health.title")}</h1>
-      <LoadingBoundary
-        query={query}
-        skeleton={<Skeleton className="h-16 w-full" />}
-        empty={<p className="text-muted">No response</p>}
-      >
+    <div className="mx-auto max-w-lg p-4">
+      <PageHeader title={t("health.title")} />
+      <LoadingBoundary query={query} skeleton={<Skeleton className="h-16 w-full" />}>
         {(data) => (
-          <pre className="rounded-md border border-border bg-background p-4 text-sm">
-            {JSON.stringify(data, null, 2)}
-          </pre>
+          <Card>
+            <pre className="text-sm">{JSON.stringify(data, null, 2)}</pre>
+          </Card>
         )}
       </LoadingBoundary>
     </div>

@@ -1,19 +1,61 @@
+/* Palette from the team's colour strip. Components use the semantic tokens below, never these. */
 :root {
-  --color-background: #ffffff;
-  --color-foreground: #000000;
-  --color-muted: #525252;
-  --color-border: #d4d4d4;
-  --color-primary: #000000;
+  --plum-100: #ffa1fd;
+  --plum-300: #996b98;
+  --plum-500: #652d66;
+  --plum-600: #6a0e73;
+  --plum-700: #532554;
+  --plum-900: #301730;
+  --ink: #000000;
+
+  --color-background: #faf4fa;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f7d0f6;
+  --color-card: #fbe2fa;
+  --color-foreground: #221022;
+  --color-muted: #6d4a6d;
+  --color-border: #e3cde3;
+  --color-primary: var(--plum-600);
+  --color-primary-hover: var(--plum-700);
   --color-primary-fg: #ffffff;
-  --color-danger: #b91c1c;
+  --color-accent: var(--plum-100);
+  --color-accent-fg: var(--plum-900);
+  --color-danger: #a3123a;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --color-background: #000000;
-  --color-foreground: #ffffff;
-  --color-muted: #a3a3a3;
-  --color-border: #404040;
-  --color-primary: #ffffff;
-  --color-primary-fg: #000000;
-  --color-danger: #f87171;
+  --color-background: #190d1a;
+  --color-surface: #231224;
+  --color-surface-alt: #48274b;
+  --color-card: #371e39;
+  --color-foreground: #f5e8f5;
+  --color-muted: #bd99bc;
+  --color-border: var(--plum-700);
+  --color-primary: var(--plum-100);
+  --color-primary-hover: #e88be6;
+  --color-primary-fg: var(--plum-900);
+  --color-accent: var(--plum-600);
+  --color-accent-fg: #ffffff;
+  --color-danger: #ff8fa8;
+  color-scheme: dark;
+}
+
+/* Logo colours: several palette steps, swapped for contrast in dark mode. */
+:root {
+  --logo-roof: var(--plum-600);
+  --logo-side: var(--plum-300);
+  --logo-ring: var(--plum-700);
+  --logo-lens: #ffe3fe;
+  --logo-window: var(--plum-600);
+  --logo-window-alt: var(--plum-300);
+}
+
+[data-theme="dark"] {
+  --logo-roof: var(--plum-100);
+  --logo-side: var(--plum-300);
+  --logo-ring: #c78ac6;
+  --logo-lens: var(--plum-900);
+  --logo-window: var(--plum-100);
+  --logo-window-alt: var(--plum-300);
 }

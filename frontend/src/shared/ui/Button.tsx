@@ -1,19 +1,11 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { VariantProps } from "class-variance-authority";
+import type { ButtonHTMLAttributes } from "react";
 
 import { cn } from "@/shared/lib/cn";
+import { buttonVariants } from "@/shared/ui/buttonVariants";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { children?: ReactNode };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants>;
 
-export function Button({ className, children, ...props }: Props) {
-  return (
-    <button
-      className={cn(
-        "rounded-md bg-primary px-3 py-2 text-sm text-primary-fg disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  );
+export function Button({ className, variant, size, type = "button", ...props }: Props) {
+  return <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }

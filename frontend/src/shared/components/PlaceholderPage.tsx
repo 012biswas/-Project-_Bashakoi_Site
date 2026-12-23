@@ -1,8 +1,14 @@
-export function PlaceholderPage({ title }: { title: string }) {
+import { useTranslation } from "react-i18next";
+
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+
+export function PlaceholderPage({ titleKey }: { titleKey: string }) {
+  const { t } = useTranslation();
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted">Not implemented yet.</p>
-    </div>
+    <section>
+      <PageHeader title={t(titleKey)} />
+      <EmptyState title={t("placeholder.title")} description={t("placeholder.body")} />
+    </section>
   );
 }

@@ -8,10 +8,10 @@ export function DataTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead>
+        <thead className="text-muted">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} className="border-b border-border px-2 py-2">
+              <th key={c.key} className="border-b border-border px-3 py-2">
                 {c.label}
               </th>
             ))}
@@ -21,7 +21,7 @@ export function DataTable({
           {rows.map((row, i) => (
             <tr key={i}>
               {columns.map((c) => (
-                <td key={c.key} className="border-b border-border px-2 py-2">
+                <td key={c.key} className="border-b border-border px-3 py-2">
                   {row[c.key]}
                 </td>
               ))}

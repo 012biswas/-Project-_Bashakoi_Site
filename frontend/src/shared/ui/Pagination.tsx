@@ -1,3 +1,7 @@
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/shared/ui/Button";
+
 export function Pagination({
   page,
   pageSize,
@@ -9,18 +13,20 @@ export function Pagination({
   total: number;
   onChange?: (page: number) => void;
 }) {
+  const { t } = useTranslation();
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (pages <= 1) return null;
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <button type="button" disabled={page <= 1} onClick={() => onChange?.(page - 1)}>
-        Prev
-      </button>
-      <span>
+    <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+      <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange?.(page - 1)}>
+        {t("common.prev")}
+      </Button>
+      <span className="text-muted">
         {page} / {pages}
       </span>
-      <button type="button" disabled={page >= pages} onClick={() => onChange?.(page + 1)}>
-        Next
-      </button>
+      <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onChange?.(page + 1)}>
+        {t("common.next")}
+      </Button>
     </div>
   );
 }

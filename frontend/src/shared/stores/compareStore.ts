@@ -1,37 +1,54 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export type CompareKind = "listing" | "host" | "tenant";
+
+export const COMPARE_MIN = 2;
+export const COMPARE_MAX = 4;
 
 type CompareState = {
   kind: CompareKind | null;
   ids: string[];
-  add: (kind: CompareKind, id: string) => void;
+  /** Why the last `add` was refused, so the UI can tell the user. */
+  rejected: "mixed_kind" | "full" | null;
+  add: (kind: CompareKind, id: string) => boolean;
   remove: (id: string) => void;
   clear: () => void;
+  canCompare: () => boolean;
 };
 
-/** Full 2–4 limit + kind mixing rules in I10 */
+/** Holds 2–4 items of ONE kind; the server re-validates on POST /compare. */
 export const useCompareStore = create<CompareState>()(
   persist(
     (set, get) => ({
       kind: null,
       ids: [],
+      rejected: null,
       add: (kind, id) => {
-        const state = get();
-        if (state.kind && state.kind !== kind) return;
-        if (state.ids.includes(id) || state.ids.length >= 4) return;
-        set({ kind, ids: [...state.ids, id] });
+        const { kind: current, ids } = get();
+        if (current && current !== kind) {
+          set({ rejected: "mixed_kind" });
+          return false;
+        }
+        if (ids.includes(id)) return true;
+        if (ids.length >= COMPARE_MAX) {
+          set({ rejected: "full" });
+          return false;
+        }
+        set({ kind, ids: [...ids, id], rejected: null });
+        return true;
       },
       remove: (id) => {
         const ids = get().ids.filter((x) => x !== id);
-        set({ ids, kind: ids.length ? get().kind : null });
+        set({ ids, kind: ids.length ? get().kind : null, rejected: null });
       },
-      clear: () => set({ kind: null, ids: [] }),
+      clear: () => set({ kind: null, ids: [], rejected: null }),
+      canCompare: () => get().ids.length >= COMPARE_MIN,
     }),
     {
       name: "bashakoi-compare",
       storage: createJSONStorage(() => sessionStorage),
+      partialize: (s) => ({ kind: s.kind, ids: s.ids }),
     },
   ),
 );

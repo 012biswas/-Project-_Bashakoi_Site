@@ -36,6 +36,11 @@ class InquiryCreatedResponse(BaseModel):
     conversation_id: UUID
 
 
+class InquiryRespondResponse(BaseModel):
+    inquiry_id: UUID
+    status: str
+
+
 class ConversationItem(BaseModel):
     conversation_id: UUID
     listing_id: UUID | None = None
@@ -44,6 +49,9 @@ class ConversationItem(BaseModel):
     counterparty_name: str
     message_count: int
     last_message_at: datetime | None = None
+    last_message: str | None = None
+    unread_count: int = 0
+    inquiry_status: str | None = None
 
 
 class MessageCreate(BaseModel):
@@ -56,3 +64,23 @@ class MessageItem(BaseModel):
     sender_id: UUID
     body: str
     sent_at: datetime
+    read_at: datetime | None = None
+
+
+class MessagePage(BaseModel):
+    items: list[MessageItem]
+    has_more: bool = False
+    purged_before: datetime | None = None
+
+
+class ReadResult(BaseModel):
+    marked: int
+
+
+class TicketRequest(BaseModel):
+    conversation_id: UUID
+
+
+class TicketResponse(BaseModel):
+    ticket: str
+    expires_in: int

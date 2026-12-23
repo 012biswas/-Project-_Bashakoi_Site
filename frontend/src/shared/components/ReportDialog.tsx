@@ -9,7 +9,7 @@ export function ReportDialog({
 }) {
   return (
     <Modal open={open}>
-      <p className="font-medium">Report</p>
+      <p>Report</p>
       <p className="mt-1 text-sm text-muted">
         {target ? `${target.type} ${target.id}` : "—"} (I7)
       </p>
